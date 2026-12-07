@@ -146,6 +146,13 @@ builder.Services.AddControllers(options =>
 
 var app = builder.Build();
 
+if (builder.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    database.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 // Habilitar Swagger en todos los entornos para desarrollo y pruebas
 app.UseSwagger();
